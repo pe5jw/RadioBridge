@@ -67,16 +67,24 @@ $linZip = Join-Path $repoRoot "RadioBridge-$version-linux-x64.zip"
 if (Test-Path $winZip) { Remove-Item $winZip -Force }
 if (Test-Path $linZip) { Remove-Item $linZip -Force }
 
-Compress-Archive -Path "$winOut\*" -DestinationPath $winZip
+# Windows zip: bestanden in RadioBridge\ submap
+$winStage = Join-Path $distDir "stage-win\RadioBridge"
+New-Item -ItemType Directory -Path $winStage -Force | Out-Null
+Copy-Item "$winOut\*" $winStage -Recurse
+Compress-Archive -Path (Join-Path $distDir "stage-win\*") -DestinationPath $winZip
 Write-Host "  ✅ $winZip" -ForegroundColor Green
 
 # Linux zip: gebruik 7-Zip als beschikbaar, anders PowerShell (geen execute-bits)
+$linStage = Join-Path $distDir "stage-lin\RadioBridge"
+New-Item -ItemType Directory -Path $linStage -Force | Out-Null
+Copy-Item "$linOut\*" $linStage -Recurse
+
 $sz = Get-Command "7z" -ErrorAction SilentlyContinue
 if ($sz) {
-    & 7z a -tzip $linZip "$linOut\*" | Out-Null
+    & 7z a -tzip $linZip (Join-Path $distDir "stage-lin\*") | Out-Null
     Write-Host "  ✅ $linZip  (via 7-Zip)" -ForegroundColor Green
 } else {
-    Compress-Archive -Path "$linOut\*" -DestinationPath $linZip
+    Compress-Archive -Path (Join-Path $distDir "stage-lin\*") -DestinationPath $linZip
     Write-Host "  ✅ $linZip  (via PowerShell — execute-bits mogelijk verloren; zie opmerking)" -ForegroundColor Yellow
     Write-Host "     TIP: installeer 7-Zip voor correcte Linux-permissies in de zip." -ForegroundColor DarkYellow
 }
