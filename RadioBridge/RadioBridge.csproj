@@ -3,7 +3,9 @@
     <!-- Versie: CI overschrijft dit met de tag (v1.2.3 → 1.2.3) of met een -dev.N suffix -->
     <Version>1.0.0</Version>
     <Product>RadioBridge</Product>
-    <OutputType>Exe</OutputType>
+    <!-- WinExe: geen consolevenster op Windows (op Linux geen verschil).
+         --help/--version/--headless koppelen zich zelf aan de terminal, zie WindowsConsole. -->
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

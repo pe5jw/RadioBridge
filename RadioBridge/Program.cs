@@ -21,6 +21,11 @@ internal static class Program
     {
         bool Has(string a) => args.Any(x => string.Equals(x, a, StringComparison.OrdinalIgnoreCase));
 
+        // Windows: tekstuitvoer naar de terminal waaruit gestart is. Headless zonder terminal
+        // (snelkoppeling, taakplanner) krijgt een eigen consolevenster voor de log.
+        if (args.Length > 0)
+            WindowsConsole.Attach(createIfNone: Has("--headless"));
+
         if (Has("--version") || Has("-v"))
         {
             Console.WriteLine($"RadioBridge {Version}");
