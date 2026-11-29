@@ -4,7 +4,7 @@
     <Version>1.0.0</Version>
     <Product>RadioBridge</Product>
     <!-- WinExe: geen consolevenster op Windows (op Linux geen verschil).
-         --help/--version/--headless koppelen zich zelf aan de terminal, zie WindowsConsole. -->
+         Help, versie en headless koppelen zich zelf aan de terminal, zie WindowsConsole.cs -->
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
