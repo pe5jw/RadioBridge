@@ -23,6 +23,7 @@ De seriële brug is **protocol-onafhankelijk**: RadioBridge stuurt alleen bytes 
 | **2 seriële poorten** | Server: echte COM-poort of `/dev/ttyUSB*`. Client: virtuele poort (com0com op Windows, automatisch een PTY op Linux) |
 | **Instellingen onthouden** | Alles wat je instelt komt terug na een herstart |
 | **Zonder venster** | `--startserver --headless`, bijv. als systemd-dienst |
+| **Kleurthema's** | Amber, Cyan, Groen (zoals BoltSDR), Klassiek en Nacht (rood, voor in het donker) |
 | **Firewall-knop** | Opent de audiopoort en de TCP-poorten van de seriële bruggen |
 | **Platforms** | Windows x64, Linux x64, Raspberry Pi 4/5 (arm64, ⚠️ nog niet getest) |
 
