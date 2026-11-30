@@ -22,6 +22,7 @@ public sealed class AppSettings
     public string Preset         { get; set; } = "";
     public bool   NoiseFilter    { get; set; }
     public bool   ShowVuMeters   { get; set; } = true;
+    public string Theme          { get; set; } = "Amber";
 
     // Server: seriële poorten
     public SerialSetting Serial1 { get; set; } = new() { TcpPort = 5001 };
