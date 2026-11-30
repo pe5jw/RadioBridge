@@ -13,14 +13,18 @@ public sealed record ColorTheme(
     string Name,
     string BgDeep, string BgPanel, string BgControl, string BgInput,
     string Accent, string AccentDim,
-    string Text, string TextDim, string Border)
+    string Text, string TextDim, string Border,
+    // Status "goed" + knoppen Verbinden/Verbreken (Nacht: geen fel groen)
+    string Good = "#6fbf6f", string GoodBg = "#1a3a1a",
+    string GoButton = "#1a6b1a", string StopButton = "#8b1a1a")
 {
     public static class Keys
     {
         public const string BgDeep = "RB.BgDeep", BgPanel = "RB.BgPanel",
             BgControl = "RB.BgControl", BgInput = "RB.BgInput",
             Accent = "RB.Accent", AccentDim = "RB.AccentDim",
-            Text = "RB.Text", TextDim = "RB.TextDim", Border = "RB.Border";
+            Text = "RB.Text", TextDim = "RB.TextDim", Border = "RB.Border",
+            Good = "RB.Good", GoodBg = "RB.GoodBg", GoButton = "RB.GoButton", StopButton = "RB.StopButton";
     }
 
     public void Apply(Application app)
@@ -33,6 +37,8 @@ public sealed record ColorTheme(
         Set(Keys.Accent, Accent);       Set(Keys.AccentDim, AccentDim);
         Set(Keys.Text, Text);           Set(Keys.TextDim, TextDim);
         Set(Keys.Border, Border);
+        Set(Keys.Good, Good);           Set(Keys.GoodBg, GoodBg);
+        Set(Keys.GoButton, GoButton);   Set(Keys.StopButton, StopButton);
 
         // Fluent controls in dezelfde kleuren
         Set("ButtonBackground", BgControl);
@@ -92,9 +98,14 @@ public static class Themes
     public static readonly ColorTheme Night = new("Nacht (rood)",
         BgDeep: "#0a0000", BgPanel: "#120202", BgControl: "#1c0505", BgInput: "#200606",
         Accent: "#d02020", AccentDim: "#601010",
-        Text: "#e07070", TextDim: "#904040", Border: "#3a1010");
+        Text: "#e07070", TextDim: "#904040", Border: "#3a1010",
+        Good: "#e07070", GoodBg: "#240606", GoButton: "#4a1212", StopButton: "#7a1010");
 
     public static readonly IReadOnlyList<ColorTheme> All = [Amber, Cyan, Green, Classic, Night];
+
+    /// <summary>Brush uit het actieve thema.</summary>
+    public static IBrush Brush(string key) =>
+        Application.Current?.Resources.TryGetResource(key, null, out var v) == true && v is IBrush b ? b : Brushes.Gray;
 
     public static ColorTheme Find(string? name) => All.FirstOrDefault(t => t.Name == name) ?? Amber;
 }

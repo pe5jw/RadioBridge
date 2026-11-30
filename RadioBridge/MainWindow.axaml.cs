@@ -44,8 +44,8 @@ public partial class MainWindow : Window
     private readonly Button        _btnFirewall = new() { Content = "🔥  Firewall", MinWidth = 120 };
     private readonly Button        _btnShortcut = new() { Content = "📌  Snelkoppeling", MinWidth = 120 };
     private readonly TextBlock     _tblLog      = new() { FontFamily = new FontFamily("Consolas,monospace"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Padding = new Thickness(6) };
-    private readonly TextBlock     _tblStatus   = new() { Text = "Gestopt", Foreground = new SolidColorBrush(Color.Parse("#6fbf6f")) };
-    private readonly Border        _pnlStatus   = new() { Background = new SolidColorBrush(Color.Parse("#1a3a1a")), BorderBrush = new SolidColorBrush(Color.Parse("#2a6a2a")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(8,6) };
+    private readonly TextBlock     _tblStatus   = new() { Text = "Gestopt" };
+    private readonly Border        _pnlStatus   = new() { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(8,6) };
     private readonly ScrollViewer  _logScroller = new() { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Height = 230 };   // ~16 regels
 
     // Serial port 1
@@ -76,9 +76,7 @@ public partial class MainWindow : Window
     private bool _uiPaused;
     private string _lastStatus = "Gestopt";
     private bool _lastStatusErr;
-    private static readonly IBrush StatusOkBg   = new SolidColorBrush(Color.Parse("#1a3a1a"));
     private static readonly IBrush StatusErrBg  = new SolidColorBrush(Color.Parse("#3a1a1a"));
-    private static readonly IBrush StatusOkFg   = new SolidColorBrush(Color.Parse("#6fbf6f"));
     private static readonly IBrush StatusErrFg  = new SolidColorBrush(Color.Parse("#bf6f6f"));
 
     private readonly CheckBox      _chkTone      = new() { Content = "Testtoon injecteren (sinusgolf)" };
@@ -151,8 +149,13 @@ public partial class MainWindow : Window
             tb.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
         _cbTheme.SelectionChanged += (_, _) =>
         {
-            if (_cbTheme.SelectedItem is string name) Themes.Find(name).Apply(Application.Current!);
+            if (_cbTheme.SelectedItem is not string name) return;
+            Themes.Find(name).Apply(Application.Current!);
+            ApplyStatus();        // statusbalk en Verbinden-knop gebruiken vaste brushes
+            ApplyConnectColor();
         };
+        _pnlStatus.Themed(Border.BorderBrushProperty, ColorTheme.Keys.Border);
+        ApplyStatus();
 
         // ── Event handlers ────────────────────────────────────────────────────
 
@@ -183,7 +186,7 @@ public partial class MainWindow : Window
         _sldToneVol.PropertyChanged += (s, e) => {
             if (e.Property.Name == "Value") { _tblToneVol.Text = $"{(int)_sldToneVol.Value}%"; ApplyTone(); }
         };
-        _btnConnect.Background = new SolidColorBrush(Color.Parse("#1a6b1a"));
+        _btnConnect.Background = Themes.Brush(ColorTheme.Keys.GoButton);
         _btnConnect.Click     += OnConnectClick;
         _btnRefresh.Click     += (s, e) => { PopulateDevices(); PopulateSerialPorts(); AppendLog("Apparatenlijst vernieuwd."); };
         _btnFirewall.Click    += OnFirewallClick;
@@ -461,9 +464,7 @@ public partial class MainWindow : Window
         _spClientPorts.IsVisible = !isServer;
 
         _btnConnect.Content    = _connected ? "Verbreken" : (isServer ? "Server starten" : "Verbinden");
-        _btnConnect.Background = _connected
-            ? new SolidColorBrush(Color.Parse("#8b1a1a"))
-            : new SolidColorBrush(Color.Parse("#1a6b1a"));
+        ApplyConnectColor();
 
         _cbPreset.IsEnabled   = !_connected && !isServer;
         _cbCapture.IsEnabled  = !_connected;
@@ -493,9 +494,12 @@ public partial class MainWindow : Window
     private void ApplyStatus()
     {
         _tblStatus.Text       = _lastStatus;
-        _pnlStatus.Background = _lastStatusErr ? StatusErrBg : StatusOkBg;
-        _tblStatus.Foreground = _lastStatusErr ? StatusErrFg : StatusOkFg;
+        _pnlStatus.Background = _lastStatusErr ? StatusErrBg : Themes.Brush(ColorTheme.Keys.GoodBg);
+        _tblStatus.Foreground = _lastStatusErr ? StatusErrFg : Themes.Brush(ColorTheme.Keys.Good);
     }
+
+    private void ApplyConnectColor() =>
+        _btnConnect.Background = Themes.Brush(_connected ? ColorTheme.Keys.StopButton : ColorTheme.Keys.GoButton);
 
     private void OnWindowStateChanged()
     {
