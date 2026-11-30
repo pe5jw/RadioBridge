@@ -88,25 +88,28 @@ public sealed class SerialBridge : IDisposable
     }
 
     // ── Client beheer ─────────────────────────────────────────────────────────
+    //
+    // Is er nog geen client, dan wordt een nieuwe verbinding meteen actief.
+    // Is er al een client, dan wacht de nieuwe verbinding tot hij zelf data stuurt
+    // en neemt dan pas over. Zo verstoren poortchecks (bv. BoltTunnel, die elke paar
+    // seconden even verbindt en weer sluit) een lopende CAT-verbinding niet, terwijl
+    // een echte nieuwe client (die direct commando's stuurt) wel kan overnemen.
+    // Meldingen in het log pas bij de eerste data, zodat checks geen ruis geven.
 
     private void AttachClient(TcpClient client)
     {
-        CancellationTokenSource session;
-        NetworkStream stream = client.GetStream();
+        var stream  = client.GetStream();
+        var session = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
         lock (_lock)
         {
-            if (_client != null)
-            {
-                Log("Nieuwe client — vorige verbinding wordt gesloten");
-                DropClientLocked();
-            }
-            _client       = client;
-            _clientStream = stream;
-            _sessionCts   = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-            session       = _sessionCts;
+            if (_client == null) SetActiveLocked(client, stream, session);
         }
-        Log($"Client verbonden: {client.Client.RemoteEndPoint}");
-        _ = Task.Run(() => TcpReadLoopAsync(client, stream, session.Token));
+        _ = Task.Run(() => TcpReadLoopAsync(client, stream, session));
+    }
+
+    private void SetActiveLocked(TcpClient client, NetworkStream stream, CancellationTokenSource session)
+    {
+        _client = client; _clientStream = stream; _sessionCts = session;
     }
 
     private void DropClientLocked()
@@ -118,32 +121,51 @@ public sealed class SerialBridge : IDisposable
 
     // ── TCP → COM ─────────────────────────────────────────────────────────────
 
-    private async Task TcpReadLoopAsync(TcpClient client, NetworkStream stream, CancellationToken ct)
+    private async Task TcpReadLoopAsync(TcpClient client, NetworkStream stream, CancellationTokenSource session)
     {
+        var ct  = session.Token;
+        var ep  = client.Client.RemoteEndPoint;
         var buf = new byte[512];
+        bool announced = false;
         try
         {
             while (!ct.IsCancellationRequested)
             {
                 int n = await stream.ReadAsync(buf, ct);
-                if (n == 0) break;   // client sloot netjes af
-                if (TraceBytes) Log($"→ radio {n}B: {BitConverter.ToString(buf, 0, n)}");
+                if (n == 0) break;   // client sloot af
 
+                if (!announced)
+                {
+                    bool replaced = false;
+                    lock (_lock)
+                    {
+                        if (_client != client)
+                        {
+                            replaced = _client != null;
+                            if (replaced) DropClientLocked();
+                            SetActiveLocked(client, stream, session);
+                        }
+                    }
+                    announced = true;
+                    Log(replaced ? $"Nieuwe client {ep} neemt het over" : $"Client verbonden: {ep}");
+                }
+
+                if (TraceBytes) Log($"→ radio {n}B: {BitConverter.ToString(buf, 0, n)}");
                 var s = _serial;
                 if (s?.IsOpen == true) s.Write(buf, 0, n);
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex) { if (!ct.IsCancellationRequested) Log($"Client fout: {ex.Message}"); }
+        catch (Exception ex) { if (!ct.IsCancellationRequested && announced) Log($"Client fout: {ex.Message}"); }
 
+        bool wasActive;
         lock (_lock)
         {
-            if (_client == client)
-            {
-                DropClientLocked();
-                Log("Client verbroken — wacht op nieuwe verbinding");
-            }
+            wasActive = _client == client;
+            if (wasActive) DropClientLocked();
         }
+        if (!wasActive) { try { client.Close(); } catch { } }
+        if (wasActive && announced) Log("Client verbroken — wacht op nieuwe verbinding");
     }
 
     // ── COM → TCP ─────────────────────────────────────────────────────────────

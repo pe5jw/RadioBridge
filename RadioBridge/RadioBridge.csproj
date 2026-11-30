@@ -1,7 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- v0.9: cross-platform — net10.0 zonder -windows -->
-    <OutputType>Exe</OutputType>
+    <!-- Versie: CI overschrijft dit met de tag (v1.2.3 → 1.2.3) of met een -dev.N suffix -->
+    <Version>1.0.0</Version>
+    <Product>RadioBridge</Product>
+    <!-- WinExe: geen consolevenster op Windows (op Linux geen verschil).
+         Help, versie en headless koppelen zich zelf aan de terminal, zie WindowsConsole.cs -->
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
