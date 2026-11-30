@@ -22,9 +22,9 @@ public partial class MainWindow : Window
 
     // Volume sliders
     private readonly Slider    _sldCapVol  = new() { Minimum = 0, Maximum = 200, Value = 100, Width = 120, TickFrequency = 10, IsSnapToTickEnabled = false };
-    private readonly TextBlock _tblCapVol  = new() { Text = "100%", Width = 36, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _tblCapVol  = new() { Text = "100%", Width = 36, Foreground = new SolidColorBrush(Color.Parse("#dcdcdc")), VerticalAlignment = VerticalAlignment.Center };
     private readonly Slider    _sldPbVol   = new() { Minimum = 0, Maximum = 200, Value = 100, Width = 120, TickFrequency = 10, IsSnapToTickEnabled = false };
-    private readonly TextBlock _tblPbVol   = new() { Text = "100%", Width = 36, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _tblPbVol   = new() { Text = "100%", Width = 36, Foreground = new SolidColorBrush(Color.Parse("#dcdcdc")), VerticalAlignment = VerticalAlignment.Center };
 
     // VU meters
     private readonly Border    _vuCapBar   = new() { Height = 8, Width = 0, Background = new SolidColorBrush(Color.Parse("#4caf50")), HorizontalAlignment = HorizontalAlignment.Left };
@@ -34,18 +34,17 @@ public partial class MainWindow : Window
     // Panels voor server/client wisseling (rechterkolom)
     private readonly StackPanel _spServerPorts = new() { Spacing = 3 };
     private readonly StackPanel _spClientPorts = new() { Spacing = 3 };
-    private readonly ComboBox      _cbTheme      = new() { MinWidth = 140, ItemsSource = Themes.All.Select(t => t.Name).ToList() };
     private readonly ComboBox      _cbPreset    = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CheckBox      _chkNoise    = new() { Content = "Ruisfilter inschakelen" };
-    private readonly TextBlock     _tblNoiseMode  = new() { VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock     _tblPresetInfo = new() { FontSize = 11, Margin = new Thickness(0,4,0,0) };
+    private readonly TextBlock     _tblNoiseMode  = new() { Foreground = new SolidColorBrush(Color.Parse("#888")), VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock     _tblPresetInfo = new() { Foreground = new SolidColorBrush(Color.Parse("#888")), FontSize = 11, Margin = new Thickness(0,4,0,0) };
     private readonly Button        _btnConnect  = new() { Content = "Server starten", MinWidth = 130 };
     private readonly Button        _btnRefresh  = new() { Content = "↻  Apparaten", MinWidth = 120 };
     private readonly Button        _btnFirewall = new() { Content = "🔥  Firewall", MinWidth = 120 };
     private readonly Button        _btnShortcut = new() { Content = "📌  Snelkoppeling", MinWidth = 120 };
-    private readonly TextBlock     _tblLog      = new() { FontFamily = new FontFamily("Consolas,monospace"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Padding = new Thickness(6) };
-    private readonly TextBlock     _tblStatus   = new() { Text = "Gestopt" };
-    private readonly Border        _pnlStatus   = new() { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(8,6) };
+    private readonly TextBlock     _tblLog      = new() { Foreground = new SolidColorBrush(Color.Parse("#aaa")), FontFamily = new FontFamily("Consolas,monospace"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Padding = new Thickness(6) };
+    private readonly TextBlock     _tblStatus   = new() { Text = "Gestopt", Foreground = new SolidColorBrush(Color.Parse("#6fbf6f")) };
+    private readonly Border        _pnlStatus   = new() { Background = new SolidColorBrush(Color.Parse("#1a3a1a")), BorderBrush = new SolidColorBrush(Color.Parse("#2a6a2a")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(8,6) };
     private readonly ScrollViewer  _logScroller = new() { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Height = 230 };   // ~16 regels
 
     // Serial port 1
@@ -63,7 +62,7 @@ public partial class MainWindow : Window
     private readonly StackPanel    _spPort2      = new() { Orientation = Orientation.Horizontal, Spacing = 8, IsEnabled = false, Margin = new Thickness(0,4,0,0) };
 
     // Client virtuele COM (com0com / PTY)
-    private readonly TextBlock     _tblVirtualInfo  = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock     _tblVirtualInfo  = new() { Foreground = new SolidColorBrush(Color.Parse("#888")), FontSize = 11, TextWrapping = TextWrapping.Wrap };
     private readonly Button        _btnDetectCom0Com = new() { Content = "🔍  com0com detecteren", MinWidth = 160 };
     private readonly ComboBox      _cbVCom1         = new() { MinWidth = 220 };
     private readonly ComboBox      _cbVCom2         = new() { MinWidth = 220 };
@@ -76,14 +75,16 @@ public partial class MainWindow : Window
     private bool _uiPaused;
     private string _lastStatus = "Gestopt";
     private bool _lastStatusErr;
+    private static readonly IBrush StatusOkBg   = new SolidColorBrush(Color.Parse("#1a3a1a"));
     private static readonly IBrush StatusErrBg  = new SolidColorBrush(Color.Parse("#3a1a1a"));
+    private static readonly IBrush StatusOkFg   = new SolidColorBrush(Color.Parse("#6fbf6f"));
     private static readonly IBrush StatusErrFg  = new SolidColorBrush(Color.Parse("#bf6f6f"));
 
     private readonly CheckBox      _chkTone      = new() { Content = "Testtoon injecteren (sinusgolf)" };
     private readonly Slider        _sldToneFreq  = new() { Minimum = 100, Maximum = 3000, Value = 1000, Width = 220, TickFrequency = 100, IsSnapToTickEnabled = true };
-    private readonly TextBlock     _tblToneFreq  = new() { Text = "1000 Hz", VerticalAlignment = VerticalAlignment.Center, Width = 60 };
+    private readonly TextBlock     _tblToneFreq  = new() { Text = "1000 Hz", Foreground = new SolidColorBrush(Color.Parse("#dcdcdc")), VerticalAlignment = VerticalAlignment.Center, Width = 60 };
     private readonly Slider        _sldToneVol   = new() { Minimum = 1, Maximum = 100, Value = 25, Width = 160, TickFrequency = 5, IsSnapToTickEnabled = true };
-    private readonly TextBlock     _tblToneVol   = new() { Text = "25%", VerticalAlignment = VerticalAlignment.Center, Width = 40 };
+    private readonly TextBlock     _tblToneVol   = new() { Text = "25%", Foreground = new SolidColorBrush(Color.Parse("#dcdcdc")), VerticalAlignment = VerticalAlignment.Center, Width = 40 };
     private readonly StackPanel    _spToneSliders = new() { Orientation = Orientation.Vertical, Spacing = 6, IsEnabled = false, Margin = new Thickness(0,6,0,0) };
 
     // ── App state ─────────────────────────────────────────────────────────────
@@ -114,9 +115,8 @@ public partial class MainWindow : Window
         Height     = 760;
         MinWidth   = 960;
         MinHeight  = 600;
-        Themes.Find(AppSettings.Load().Theme).Apply(Application.Current!);
-        this.Themed(BackgroundProperty, ColorTheme.Keys.BgDeep);
-        this.Themed(ForegroundProperty, ColorTheme.Keys.Text);
+        Background = new SolidColorBrush(Color.Parse("#1e1e1e"));
+        Foreground = new SolidColorBrush(Color.Parse("#dcdcdc"));
         FontSize   = 13;
 
         BuildUI();
@@ -143,20 +143,6 @@ public partial class MainWindow : Window
 
     private void BuildUI()
     {
-        foreach (var tb in new[] { _tblCapVol, _tblPbVol, _tblToneFreq, _tblToneVol })
-            tb.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.Text);
-        foreach (var tb in new[] { _tblNoiseMode, _tblPresetInfo, _tblVirtualInfo, _tblLog })
-            tb.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
-        _cbTheme.SelectionChanged += (_, _) =>
-        {
-            if (_cbTheme.SelectedItem is not string name) return;
-            Themes.Find(name).Apply(Application.Current!);
-            ApplyStatus();        // statusbalk en Verbinden-knop gebruiken vaste brushes
-            ApplyConnectColor();
-        };
-        _pnlStatus.Themed(Border.BorderBrushProperty, ColorTheme.Keys.Border);
-        ApplyStatus();
-
         // ── Event handlers ────────────────────────────────────────────────────
 
         _rbServer.IsCheckedChanged += (s, e) => UpdateUI();
@@ -186,7 +172,7 @@ public partial class MainWindow : Window
         _sldToneVol.PropertyChanged += (s, e) => {
             if (e.Property.Name == "Value") { _tblToneVol.Text = $"{(int)_sldToneVol.Value}%"; ApplyTone(); }
         };
-        _btnConnect.Background = Themes.Brush(ColorTheme.Keys.GoButton);
+        _btnConnect.Background = new SolidColorBrush(Color.Parse("#1a6b1a"));
         _btnConnect.Click     += OnConnectClick;
         _btnRefresh.Click     += (s, e) => { PopulateDevices(); PopulateSerialPorts(); AppendLog("Apparatenlijst vernieuwd."); };
         _btnFirewall.Click    += OnFirewallClick;
@@ -222,10 +208,12 @@ public partial class MainWindow : Window
 
         // VU-meter containers
         var vuCapContainer = new Border { Height = 8, Width = VuMaxWidth,
-            CornerRadius = new CornerRadius(3), ClipToBounds = true }.Themed(Border.BackgroundProperty, ColorTheme.Keys.BgInput);
+            Background = new SolidColorBrush(Color.Parse("#333")),
+            CornerRadius = new CornerRadius(3), ClipToBounds = true };
         vuCapContainer.Child = _vuCapBar;
         var vuPbContainer = new Border { Height = 8, Width = VuMaxWidth,
-            CornerRadius = new CornerRadius(3), ClipToBounds = true }.Themed(Border.BackgroundProperty, ColorTheme.Keys.BgInput);
+            Background = new SolidColorBrush(Color.Parse("#333")),
+            CornerRadius = new CornerRadius(3), ClipToBounds = true };
         vuPbContainer.Child = _vuPbBar;
 
         // Audio apparaten + volume + VU
@@ -332,19 +320,14 @@ public partial class MainWindow : Window
         });
         monitorCol.Children.Add(_btnFirewall);
         monitorCol.Children.Add(_btnShortcut);
-        monitorCol.Children.Add(new StackPanel
-        {
-            Orientation = Orientation.Horizontal, Spacing = 8,
-            Children    = { SimpleLabel("Kleuren:"), _cbTheme }
-        });
         monitorCol.Children.Add(_pnlStatus);
         monitorCol.Children.Add(new Border
         {
+            BorderBrush     = new SolidColorBrush(Color.Parse("#444")),
             BorderThickness = new Thickness(1),
             CornerRadius    = new CornerRadius(4),
             Child           = _logScroller,
-        }.Themed(Border.BorderBrushProperty, ColorTheme.Keys.Border)
-         .Themed(Border.BackgroundProperty,  ColorTheme.Keys.BgInput));
+        });
 
         // ── Hoofd layout: 3 kolommen ──────────────────────────────────────────
 
@@ -376,41 +359,41 @@ public partial class MainWindow : Window
         panel.Children.Add(new TextBlock
         {
             Text       = title,
+            Foreground = new SolidColorBrush(Color.Parse("#888")),
             FontSize   = 11,
-            FontWeight = FontWeight.SemiBold,
             Margin     = new Thickness(0,0,0,4)
-        }.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.Accent));
+        });
         panel.Children.Add(content);
         return new Border
         {
+            BorderBrush     = new SolidColorBrush(Color.Parse("#444")),
             BorderThickness = new Thickness(1),
             CornerRadius    = new CornerRadius(4),
             Padding         = new Thickness(10,8),
             Margin          = new Thickness(0,3),
             Child           = panel
-        }.Themed(Border.BorderBrushProperty, ColorTheme.Keys.Border)
-         .Themed(Border.BackgroundProperty,  ColorTheme.Keys.BgPanel);
+        };
     }
 
     private static Control ColLabel(string text, int col)
     {
-        var tb = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
+        var tb = new TextBlock { Text = text, Foreground = new SolidColorBrush(Color.Parse("#aaa")), VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(tb, col);
         return tb;
     }
 
     private static Control RowColLabel(string text, int row, int col)
     {
-        var tb = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
+        var tb = new TextBlock { Text = text, Foreground = new SolidColorBrush(Color.Parse("#aaa")), VerticalAlignment = VerticalAlignment.Center };
         Grid.SetRow(tb, row);
         Grid.SetColumn(tb, col);
         return tb;
     }
 
-    private static TextBlock SimpleLabel(string text) => new TextBlock
+    private static TextBlock SimpleLabel(string text) => new()
     {
-        Text = text, VerticalAlignment = VerticalAlignment.Center
-    }.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
+        Text = text, Foreground = new SolidColorBrush(Color.Parse("#aaa")), VerticalAlignment = VerticalAlignment.Center
+    };
 
     // ── Populate ──────────────────────────────────────────────────────────────
 
@@ -464,7 +447,9 @@ public partial class MainWindow : Window
         _spClientPorts.IsVisible = !isServer;
 
         _btnConnect.Content    = _connected ? "Verbreken" : (isServer ? "Server starten" : "Verbinden");
-        ApplyConnectColor();
+        _btnConnect.Background = _connected
+            ? new SolidColorBrush(Color.Parse("#8b1a1a"))
+            : new SolidColorBrush(Color.Parse("#1a6b1a"));
 
         _cbPreset.IsEnabled   = !_connected && !isServer;
         _cbCapture.IsEnabled  = !_connected;
@@ -494,12 +479,9 @@ public partial class MainWindow : Window
     private void ApplyStatus()
     {
         _tblStatus.Text       = _lastStatus;
-        _pnlStatus.Background = _lastStatusErr ? StatusErrBg : Themes.Brush(ColorTheme.Keys.GoodBg);
-        _tblStatus.Foreground = _lastStatusErr ? StatusErrFg : Themes.Brush(ColorTheme.Keys.Good);
+        _pnlStatus.Background = _lastStatusErr ? StatusErrBg : StatusOkBg;
+        _tblStatus.Foreground = _lastStatusErr ? StatusErrFg : StatusOkFg;
     }
-
-    private void ApplyConnectColor() =>
-        _btnConnect.Background = Themes.Brush(_connected ? ColorTheme.Keys.StopButton : ColorTheme.Keys.GoButton);
 
     private void OnWindowStateChanged()
     {
@@ -852,7 +834,6 @@ public partial class MainWindow : Window
             _sldPbVol.Value     = Math.Clamp(st.PlaybackVolume, _sldPbVol.Minimum,  _sldPbVol.Maximum);
             _chkNoise.IsChecked = st.NoiseFilter;
             _chkVu.IsChecked    = st.ShowVuMeters;
-            _cbTheme.SelectedItem = Themes.Find(st.Theme).Name;
 
             _chkPort1.IsChecked = st.Serial1.Enabled;
             SelectByText(_cbPort1Com, st.Serial1.ComPort);
@@ -887,7 +868,6 @@ public partial class MainWindow : Window
         st.PlaybackVolume = _sldPbVol.Value;
         st.NoiseFilter    = _chkNoise.IsChecked == true;
         st.ShowVuMeters   = _chkVu.IsChecked == true;
-        st.Theme          = _cbTheme.SelectedItem as string ?? st.Theme;
 
         st.Serial1.Enabled = _chkPort1.IsChecked == true;
         st.Serial1.ComPort = _cbPort1Com.SelectedItem?.ToString() ?? st.Serial1.ComPort;
@@ -930,7 +910,7 @@ public partial class MainWindow : Window
         _chkPort1.IsCheckedChanged += Changed;
         _chkPort2.IsCheckedChanged += Changed;
         _txtHost.TextChanged       += Changed;
-        foreach (var cb in new[] { _cbTheme, _cbCapture, _cbPlayback, _cbPreset, _cbPort1Com, _cbPort2Com, _cbVCom1, _cbVCom2 })
+        foreach (var cb in new[] { _cbCapture, _cbPlayback, _cbPreset, _cbPort1Com, _cbPort2Com, _cbVCom1, _cbVCom2 })
             cb.SelectionChanged += Changed;
         foreach (var nud in new[] { _nudPort, _nudPort1Baud, _nudPort1Tcp, _nudPort2Baud, _nudPort2Tcp })
             nud.ValueChanged += Changed;
