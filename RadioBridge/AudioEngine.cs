@@ -197,15 +197,41 @@ public class AudioEngine : IDisposable
             _listener.Server.SetSocketOption(SocketOptionLevel.Socket,
                 SocketOptionName.ReuseAddress, true);
             _listener.Start();
-            _tcpClient = await _listener.AcceptTcpClientAsync(_cts.Token);
-            _tcpClient.NoDelay = true;
-            _stream = _tcpClient.GetStream();
+
+            // Accepteer tot er een echte RadioBridge-client is. Verbindingen die geen
+            // configuratie sturen (poortcheck van BoltTunnel, portscanner, ...) worden
+            // gesloten en de server blijft luisteren.
+            BridgeConfig? cfg = null;
+            int ignored = 0;
+            while (cfg == null)
+            {
+                var tcp = await _listener.AcceptTcpClientAsync(_cts.Token);
+                tcp.NoDelay = true;
+                var ep = tcp.Client.RemoteEndPoint;
+                _tcpClient = tcp;
+                _stream    = tcp.GetStream();
+
+                using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token))
+                {
+                    timeout.CancelAfter(TimeSpan.FromSeconds(10));
+                    try { cfg = await ReceiveConfigAsync(timeout.Token); }
+                    catch (OperationCanceledException) when (!_cts.IsCancellationRequested) { cfg = null; }
+                    catch (System.IO.IOException) { cfg = null; }
+                    catch (JsonException)         { cfg = null; }
+                }
+
+                if (cfg == null)
+                {
+                    if (ignored++ == 0)
+                        Log($"Verbinding van {ep} zonder configuratie genegeerd (bijv. tunnel- of poortcheck) — blijf luisteren");
+                    try { tcp.Close(); } catch { }
+                    _tcpClient = null; _stream = null;
+                    continue;
+                }
+                Log($"Verbinding van {ep}");
+            }
             _disconnectFired = false;
             WasConnected = true;
-            Log($"Verbinding van {_tcpClient.Client.RemoteEndPoint}");
-
-            var cfg = await ReceiveConfigAsync(_cts.Token);
-            if (cfg == null) { Error?.Invoke("Geen configuratie ontvangen van client."); return; }
 
             _preset = AudioPresets.FindOrCreate(
                 cfg.SampleRate, cfg.BitsPerSample, cfg.Channels,
