@@ -117,8 +117,8 @@ public partial class MainWindow : Window
         MinWidth   = 960;
         MinHeight  = 600;
         Themes.Find(AppSettings.Load().Theme).Apply(Application.Current!);
-        this.Themed(BackgroundProperty, Theme.Keys.BgDeep);
-        this.Themed(ForegroundProperty, Theme.Keys.Text);
+        this.Themed(BackgroundProperty, ColorTheme.Keys.BgDeep);
+        this.Themed(ForegroundProperty, ColorTheme.Keys.Text);
         FontSize   = 13;
 
         BuildUI();
@@ -146,9 +146,9 @@ public partial class MainWindow : Window
     private void BuildUI()
     {
         foreach (var tb in new[] { _tblCapVol, _tblPbVol, _tblToneFreq, _tblToneVol })
-            tb.Themed(TextBlock.ForegroundProperty, Theme.Keys.Text);
+            tb.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.Text);
         foreach (var tb in new[] { _tblNoiseMode, _tblPresetInfo, _tblVirtualInfo, _tblLog })
-            tb.Themed(TextBlock.ForegroundProperty, Theme.Keys.TextDim);
+            tb.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
         _cbTheme.SelectionChanged += (_, _) =>
         {
             if (_cbTheme.SelectedItem is string name) Themes.Find(name).Apply(Application.Current!);
@@ -219,10 +219,10 @@ public partial class MainWindow : Window
 
         // VU-meter containers
         var vuCapContainer = new Border { Height = 8, Width = VuMaxWidth,
-            CornerRadius = new CornerRadius(3), ClipToBounds = true }.Themed(Border.BackgroundProperty, Theme.Keys.BgInput);
+            CornerRadius = new CornerRadius(3), ClipToBounds = true }.Themed(Border.BackgroundProperty, ColorTheme.Keys.BgInput);
         vuCapContainer.Child = _vuCapBar;
         var vuPbContainer = new Border { Height = 8, Width = VuMaxWidth,
-            CornerRadius = new CornerRadius(3), ClipToBounds = true }.Themed(Border.BackgroundProperty, Theme.Keys.BgInput);
+            CornerRadius = new CornerRadius(3), ClipToBounds = true }.Themed(Border.BackgroundProperty, ColorTheme.Keys.BgInput);
         vuPbContainer.Child = _vuPbBar;
 
         // Audio apparaten + volume + VU
@@ -340,8 +340,8 @@ public partial class MainWindow : Window
             BorderThickness = new Thickness(1),
             CornerRadius    = new CornerRadius(4),
             Child           = _logScroller,
-        }.Themed(Border.BorderBrushProperty, Theme.Keys.Border)
-         .Themed(Border.BackgroundProperty,  Theme.Keys.BgInput));
+        }.Themed(Border.BorderBrushProperty, ColorTheme.Keys.Border)
+         .Themed(Border.BackgroundProperty,  ColorTheme.Keys.BgInput));
 
         // ── Hoofd layout: 3 kolommen ──────────────────────────────────────────
 
@@ -376,7 +376,7 @@ public partial class MainWindow : Window
             FontSize   = 11,
             FontWeight = FontWeight.SemiBold,
             Margin     = new Thickness(0,0,0,4)
-        }.Themed(TextBlock.ForegroundProperty, Theme.Keys.Accent));
+        }.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.Accent));
         panel.Children.Add(content);
         return new Border
         {
@@ -385,20 +385,20 @@ public partial class MainWindow : Window
             Padding         = new Thickness(10,8),
             Margin          = new Thickness(0,3),
             Child           = panel
-        }.Themed(Border.BorderBrushProperty, Theme.Keys.Border)
-         .Themed(Border.BackgroundProperty,  Theme.Keys.BgPanel);
+        }.Themed(Border.BorderBrushProperty, ColorTheme.Keys.Border)
+         .Themed(Border.BackgroundProperty,  ColorTheme.Keys.BgPanel);
     }
 
     private static Control ColLabel(string text, int col)
     {
-        var tb = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Theme.Keys.TextDim);
+        var tb = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
         Grid.SetColumn(tb, col);
         return tb;
     }
 
     private static Control RowColLabel(string text, int row, int col)
     {
-        var tb = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, Theme.Keys.TextDim);
+        var tb = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
         Grid.SetRow(tb, row);
         Grid.SetColumn(tb, col);
         return tb;
@@ -407,7 +407,7 @@ public partial class MainWindow : Window
     private static TextBlock SimpleLabel(string text) => new TextBlock
     {
         Text = text, VerticalAlignment = VerticalAlignment.Center
-    }.Themed(TextBlock.ForegroundProperty, Theme.Keys.TextDim);
+    }.Themed(TextBlock.ForegroundProperty, ColorTheme.Keys.TextDim);
 
     // ── Populate ──────────────────────────────────────────────────────────────
 

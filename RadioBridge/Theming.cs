@@ -9,7 +9,7 @@ namespace RadioBridge;
 /// Klassiek is de oorspronkelijke RadioBridge-look; Nacht is gedempt rood voor in het donker.
 /// De kleuren staan als brushes in Application.Resources, zodat de UI meteen meewisselt.
 /// </summary>
-public sealed record Theme(
+public sealed record ColorTheme(
     string Name,
     string BgDeep, string BgPanel, string BgControl, string BgInput,
     string Accent, string AccentDim,
@@ -69,34 +69,34 @@ public sealed record Theme(
 
 public static class Themes
 {
-    public static readonly Theme Amber = new("Amber",
+    public static readonly ColorTheme Amber = new("Amber",
         BgDeep: "#0a0c10", BgPanel: "#13171e", BgControl: "#1c2028", BgInput: "#22272f",
         Accent: "#f5c400", AccentDim: "#7a6200",
         Text: "#e8ecf4", TextDim: "#8a95a8", Border: "#323848");
 
-    public static readonly Theme Cyan = new("Cyan",
+    public static readonly ColorTheme Cyan = new("Cyan",
         BgDeep: "#080c10", BgPanel: "#0f1520", BgControl: "#131c28", BgInput: "#182030",
         Accent: "#00e5ff", AccentDim: "#006070",
         Text: "#ddf0ff", TextDim: "#6090a8", Border: "#1e3040");
 
-    public static readonly Theme Green = new("Groen",
+    public static readonly ColorTheme Green = new("Groen",
         BgDeep: "#030a03", BgPanel: "#081008", BgControl: "#0c180c", BgInput: "#101e10",
         Accent: "#00ff44", AccentDim: "#006622",
         Text: "#c0f0c0", TextDim: "#508050", Border: "#1a3020");
 
-    public static readonly Theme Classic = new("Klassiek",
+    public static readonly ColorTheme Classic = new("Klassiek",
         BgDeep: "#1e1e1e", BgPanel: "#1e1e1e", BgControl: "#2d2d2d", BgInput: "#262626",
         Accent: "#3b8eea", AccentDim: "#1f4f85",
         Text: "#dcdcdc", TextDim: "#9a9a9a", Border: "#444444");
 
-    public static readonly Theme Night = new("Nacht (rood)",
+    public static readonly ColorTheme Night = new("Nacht (rood)",
         BgDeep: "#0a0000", BgPanel: "#120202", BgControl: "#1c0505", BgInput: "#200606",
         Accent: "#d02020", AccentDim: "#601010",
         Text: "#e07070", TextDim: "#904040", Border: "#3a1010");
 
-    public static readonly IReadOnlyList<Theme> All = [Amber, Cyan, Green, Classic, Night];
+    public static readonly IReadOnlyList<ColorTheme> All = [Amber, Cyan, Green, Classic, Night];
 
-    public static Theme Find(string? name) => All.FirstOrDefault(t => t.Name == name) ?? Amber;
+    public static ColorTheme Find(string? name) => All.FirstOrDefault(t => t.Name == name) ?? Amber;
 }
 
 public static class ThemeExtensions
