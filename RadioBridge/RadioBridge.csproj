@@ -12,7 +12,17 @@
     <AssemblyName>RadioBridge</AssemblyName>
     <RootNamespace>RadioBridge</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Icoon van de exe (Verkenner, taakbalk, snelkoppelingen) -->
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Venstericoon en icoon voor Linux .desktop-bestanden; icon.svg is de bron -->
+    <EmbeddedResource Include="Assets\icon.png" LogicalName="RadioBridge.icon.png" />
+    <!-- Ook als los bestand naast de app, voor install.sh -->
+    <None Include="Assets\icon.png" Link="radiobridge.png"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- Opus compressie (pure C#, geen native deps) -->

@@ -41,6 +41,7 @@ public partial class MainWindow : Window
     private readonly Button        _btnConnect  = new() { Content = "Server starten", MinWidth = 130 };
     private readonly Button        _btnRefresh  = new() { Content = "↻  Apparaten", MinWidth = 120 };
     private readonly Button        _btnFirewall = new() { Content = "🔥  Firewall", MinWidth = 120 };
+    private readonly Button        _btnShortcut = new() { Content = "📌  Snelkoppeling", MinWidth = 120 };
     private readonly TextBlock     _tblLog      = new() { Foreground = new SolidColorBrush(Color.Parse("#aaa")), FontFamily = new FontFamily("Consolas,monospace"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Padding = new Thickness(6) };
     private readonly TextBlock     _tblStatus   = new() { Text = "Gestopt", Foreground = new SolidColorBrush(Color.Parse("#6fbf6f")) };
     private readonly Border        _pnlStatus   = new() { Background = new SolidColorBrush(Color.Parse("#1a3a1a")), BorderBrush = new SolidColorBrush(Color.Parse("#2a6a2a")), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(8,6) };
@@ -109,6 +110,7 @@ public partial class MainWindow : Window
     {
         // Window properties — set directly, no XAML loader needed
         Title      = $"RadioBridge {Program.Version} — Audio over netwerk";
+        Icon       = AppIcon.Window();
         Width      = 1300;
         Height     = 760;
         MinWidth   = 960;
@@ -174,6 +176,11 @@ public partial class MainWindow : Window
         _btnConnect.Click     += OnConnectClick;
         _btnRefresh.Click     += (s, e) => { PopulateDevices(); PopulateSerialPorts(); AppendLog("Apparatenlijst vernieuwd."); };
         _btnFirewall.Click    += OnFirewallClick;
+        _btnShortcut.Click    += OnShortcutClick;
+        ToolTip.SetTip(_btnShortcut, Shortcuts.Supported
+            ? "Snelkoppeling met het RadioBridge-icoon op het bureaublad en in het " + (OperatingSystem.IsWindows() ? "Startmenu" : "programmamenu")
+            : "Niet ondersteund op dit systeem");
+        _btnShortcut.IsEnabled = Shortcuts.Supported;
 
         // Muiswiel stelt sliders in (Shift = grotere stappen)
         EnableMouseWheel(_sldCapVol,   1);
@@ -312,6 +319,7 @@ public partial class MainWindow : Window
             Children    = { _btnConnect, _btnRefresh }
         });
         monitorCol.Children.Add(_btnFirewall);
+        monitorCol.Children.Add(_btnShortcut);
         monitorCol.Children.Add(_pnlStatus);
         monitorCol.Children.Add(new Border
         {
@@ -569,6 +577,14 @@ public partial class MainWindow : Window
             _connected = true; UpdateUI();
             await _engine.StartClientAsync(host, port, captureIdx, playbackIdx, preset, noiseSup);
         }
+    }
+
+    private async void OnShortcutClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        _btnShortcut.IsEnabled = false;
+        var r = await Shortcuts.CreateAsync(desktop: true, menu: true);
+        AppendLog(r.Success ? $"{r.Message}. Verplaats je de map, maak de snelkoppeling dan opnieuw." : $"⚠ {r.Message}");
+        _btnShortcut.IsEnabled = true;
     }
 
     private void OnFirewallClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

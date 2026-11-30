@@ -4,12 +4,11 @@
 #   curl -fsSL https://raw.githubusercontent.com/pe5jw/RadioBridge/main/install.sh | bash
 #
 # Installeert naar ~/RadioBridge, zet een 'radiobridge' commando in ~/.local/bin,
-# een snelkoppeling in het applicatiemenu, en update.sh voor latere updates.
+# snelkoppelingen met het RadioBridge-icoon, en update.sh voor latere updates.
 set -e
 REPO="pe5jw/RadioBridge"
 DEST="${RADIOBRIDGE_DIR:-$HOME/RadioBridge}"
 BIN_DIR="$HOME/.local/bin"
-APPS_DIR="$HOME/.local/share/applications"
 
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 info()    { echo -e "${GREEN}[RadioBridge]${NC} $*"; }
@@ -52,19 +51,8 @@ exec "$DEST/RadioBridge" "\$@"
 LAUNCHER
 chmod +x "$BIN_DIR/radiobridge"
 
-# Snelkoppeling in het applicatiemenu
-mkdir -p "$APPS_DIR"
-cat > "$APPS_DIR/radiobridge.desktop" <<DESKTOP
-[Desktop Entry]
-Name=RadioBridge
-Comment=Audio en CAT over netwerk voor remote radio bediening
-Exec=$DEST/RadioBridge
-Icon=audio-headset
-Terminal=false
-Type=Application
-Categories=HamRadio;Audio;Network;
-DESKTOP
-update-desktop-database "$APPS_DIR" 2>/dev/null || true
+# Snelkoppeling met RadioBridge-icoon in het programmamenu (en op het bureaublad als dat er is)
+"$DEST/RadioBridge" --shortcuts || warning "Snelkoppeling maken mislukt — start RadioBridge met: radiobridge"
 
 # Seriële poort: gebruiker moet in groep dialout zitten
 if ! id -nG | grep -qw dialout; then

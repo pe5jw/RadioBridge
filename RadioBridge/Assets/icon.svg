@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2028"/><stop offset="1" stop-color="#0a0c10"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.55" r="0.5">
+      <stop offset="0" stop-color="#f5c400" stop-opacity="0.20"/><stop offset="1" stop-color="#f5c400" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#323848" stroke-width="4"/>
+  <circle cx="128" cy="140" r="96" fill="url(#glow)"/>
+  <!-- radiogolven vanaf de mastkoppen -->
+  <path d="M38 64 A40 40 0 0 0 38 120" fill="none" stroke="#7a6200" stroke-width="6" stroke-linecap="round"/>
+  <path d="M50 74 A26 26 0 0 0 50 110" fill="none" stroke="#f5c400" stroke-width="6" stroke-linecap="round"/>
+  <path d="M218 64 A40 40 0 0 1 218 120" fill="none" stroke="#7a6200" stroke-width="6" stroke-linecap="round"/>
+  <path d="M206 74 A26 26 0 0 1 206 110" fill="none" stroke="#f5c400" stroke-width="6" stroke-linecap="round"/>
+  <!-- hangkabel -->
+  <path d="M70 92 Q128 188 186 92" fill="none" stroke="#f5c400" stroke-width="6" stroke-linecap="round"/>
+  <!-- hangers als audiogolf -->
+  <line x1="81.6" y1="131.6" x2="81.6" y2="155.7" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/><line x1="93.2" y1="133.8" x2="93.2" y2="166.9" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/><line x1="104.8" y1="134.6" x2="104.8" y2="175.7" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/><line x1="116.4" y1="147.1" x2="116.4" y2="169.0" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/><line x1="128.0" y1="140.0" x2="128.0" y2="178.0" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/><line x1="139.6" y1="144.1" x2="139.6" y2="172.0" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/><line x1="151.2" y1="144.9" x2="151.2" y2="165.4" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/><line x1="162.8" y1="128.2" x2="162.8" y2="172.5" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/><line x1="174.4" y1="126.5" x2="174.4" y2="160.8" stroke="#f5c400" stroke-width="7" stroke-linecap="round"/>
+  <!-- masten -->
+  <line x1="70" y1="80" x2="70" y2="204" stroke="#f5c400" stroke-width="10" stroke-linecap="round"/>
+  <line x1="186" y1="80" x2="186" y2="204" stroke="#f5c400" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="70" cy="80" r="9" fill="#f5c400"/>
+  <circle cx="186" cy="80" r="9" fill="#f5c400"/>
+  <!-- brugdek -->
+  <line x1="36" y1="186" x2="220" y2="186" stroke="#f5c400" stroke-width="9" stroke-linecap="round"/>
+</svg>

@@ -32,6 +32,14 @@ internal static class Program
             return 0;
         }
 
+        if (Has("--shortcuts"))
+        {
+            // Snelkoppelingen maken (bureaublad + menu) en stoppen — ook gebruikt door install.sh
+            var r = Shortcuts.CreateAsync(desktop: true, menu: true).GetAwaiter().GetResult();
+            (r.Success ? Console.Out : Console.Error).WriteLine(r.Message);
+            return r.Success ? 0 : 1;
+        }
+
         if (Has("--help") || Has("-h") || Has("/?"))
         {
             Console.WriteLine("""
@@ -43,6 +51,7 @@ internal static class Program
                   --startclient   start direct als client met de laatst opgeslagen instellingen
                   --headless      zonder venster draaien (alleen samen met --startserver of --startclient);
                                   logt naar de console, stoppen met Ctrl+C of systemctl stop
+                  --shortcuts     snelkoppeling maken (bureaublad + Startmenu/programmamenu)
                   --version       versienummer tonen
                   --help          deze uitleg
 
@@ -56,7 +65,7 @@ internal static class Program
         bool headless    = Has("--headless");
 
         foreach (var a in args.Where(a => a.StartsWith('-') &&
-                     !new[] { "--startserver", "--startclient", "--headless", "--version", "-v" }.Contains(a, StringComparer.OrdinalIgnoreCase)))
+                     !new[] { "--startserver", "--startclient", "--headless", "--version", "-v", "--shortcuts" }.Contains(a, StringComparer.OrdinalIgnoreCase)))
             Console.Error.WriteLine($"Onbekende optie genegeerd: {a}  (zie --help)");
 
         if (startServer && startClient)

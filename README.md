@@ -41,7 +41,7 @@ Download de nieuwste versie van de [Releases](https://github.com/pe5jw/RadioBrid
 ### Windows
 
 1. Pak `RadioBridge-win-x64.zip` uit, bijv. naar `C:\ham\` — je krijgt een map `RadioBridge`
-2. Start `RadioBridge\RadioBridge.exe`
+2. Start `RadioBridge\RadioBridge.exe` en klik op **📌 Snelkoppeling** — dan staat RadioBridge op je bureaublad en in het Startmenu
 3. **Als client met CAT**: installeer [com0com](https://sourceforge.net/projects/com0com/) voor een virtueel COM-paar (bijv. COM7 ↔ COM8). RadioBridge gebruikt de ene kant, je CAT-app de andere.
 
 ### Linux x64 en Raspberry Pi
@@ -50,7 +50,7 @@ Download de nieuwste versie van de [Releases](https://github.com/pe5jw/RadioBrid
 curl -fsSL https://raw.githubusercontent.com/pe5jw/RadioBridge/main/install.sh | bash
 ```
 
-Installeert naar `~/RadioBridge`, met een `radiobridge` commando en een snelkoppeling in het applicatiemenu. Kiest automatisch x64 of arm64.
+Installeert naar `~/RadioBridge`, met een `radiobridge` commando en een snelkoppeling met het RadioBridge-icoon in het programmamenu (en op het bureaublad). Kiest automatisch x64 of arm64.
 
 Voor de seriële poort moet je in de groep `dialout` zitten:
 ```bash
@@ -95,6 +95,7 @@ De codec kies je op de client; de server neemt hem automatisch over.
 | `--startserver` | Start direct als server met de laatst opgeslagen instellingen |
 | `--startclient` | Start direct als client met de laatst opgeslagen instellingen |
 | `--headless` | Zonder venster, alleen samen met `--startserver` of `--startclient`. Logt naar de console |
+| `--shortcuts` | Snelkoppeling maken (bureaublad + Startmenu/programmamenu), daarna stoppen |
 | `--version` | Versienummer |
 | `--help` | Uitleg |
 
@@ -130,6 +131,15 @@ journalctl --user -u radiobridge -f   # log bekijken
 ```
 
 Stop de dienst (`systemctl --user stop radiobridge`) voordat je de versie met venster start, anders zijn poorten en audio al bezet.
+
+### Snelkoppelingen
+
+De zips hebben geen installer. Met de knop **📌 Snelkoppeling** (of `RadioBridge --shortcuts`) maakt RadioBridge zelf een snelkoppeling met het RadioBridge-icoon:
+
+- **Windows:** op het bureaublad en in het Startmenu
+- **Linux / Raspberry Pi:** in het programmamenu (`~/.local/share/applications`) en op het bureaublad
+
+Verplaats je de map van RadioBridge, maak de snelkoppeling dan opnieuw.
 
 ### Tips
 
